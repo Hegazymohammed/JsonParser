@@ -43,4 +43,12 @@ public class JsonValidator {
 
         return VALID;
     }
+
+    public static int parseJson(String jsonObject ) {
+           int JsonSyntax=JsonSyntaxValidator.validateEmptyObject(jsonObject);
+              if(JsonSyntax==INVALID)return INVALID;
+              int JsonSyntax2=JsonSyntaxValidator.validateSimpleObject(jsonObject);
+                    if(JsonSyntax2==INVALID)return INVALID;
+           return VALID;
+    }
 }

@@ -1,5 +1,9 @@
 package org.example.validator;
 
+import org.example.constants.ValidationResult;
+
+import static org.example.constants.ValidationResult.VALID;
+
 public class PrimitiveValidator {
 
     private static final String TRUE = "true";
@@ -45,4 +49,12 @@ public class PrimitiveValidator {
         value=value.trim();
         return value.equals("null");
     }
+
+    public static boolean isEmptyArray(String value){
+         value=value.trim();
+        return value.equals("[]");
+    }
+
+
+
 }
