@@ -22,7 +22,7 @@ public class JsonValidator {
         }
     }
 
-   private static Path createPath(String absolutePath) {
+   public static Path createPath(String absolutePath) {
         Path path = Paths.get(absolutePath);
 
         if (!Files.exists(path) || !Files.isRegularFile(path)) {
@@ -37,45 +37,55 @@ public class JsonValidator {
     /**
      * Validates only an empty JSON object: {}
      */
-    public static int isValidEmptyJsonObject(String  json) {
+    public static int  ValidEmptyJsonObject(String  json) {
          Predicate<String>validEmptyJsonObject=(content  -> content.isEmpty() || !content.startsWith("{") || !content.endsWith("}"));
          if (validEmptyJsonObject.test(json))
             return INVALID;
          return VALID;
     }
-
+    public static int isValidEmptyJsonObject(String path) {
+        Path basePath = createPath(path );
+        String token=readFileContent(basePath);
+        return ValidEmptyJsonObject(Objects.requireNonNull(token));
+    }
 
     public static int isValidBaseObject(String path) {
             Path basePath = createPath(path );
             String token=readFileContent(basePath);
-           int condition1=isValidEmptyJsonObject(Objects.requireNonNull(token));
+           int condition1=ValidEmptyJsonObject(Objects.requireNonNull(token));
            if(condition1==INVALID)
                return INVALID;
-           int condition2=isValidSimpleJsonObject(Objects.requireNonNull(token));
+           int condition2=ValidSimpleJsonObject(Objects.requireNonNull(token));
               if(condition2==INVALID)
                 return INVALID;
 
 
            return VALID;
     }
+
+    public static int isValidSimpleJsonObject(String json){
+        Path basePath = createPath(json );
+        String token=readFileContent(basePath);
+        return ValidSimpleJsonObject(Objects.requireNonNull(token));
+    }
     /**
      * Validates a simple JSON object with string key-value pairs:
      * Example: {"key": "value"}
      */
-    public static int isValidSimpleJsonObject(String json) {
+    public static int ValidSimpleJsonObject(String json) {
         if (json == null) return INVALID;
 
-        // Remove outer braces if present and trim
+
         String content = json.trim();
         if (content.startsWith("{") && content.endsWith("}")) {
             content = content.substring(1, content.length() - 1).trim();
         }
 
         if (content.isEmpty()) {
-            return VALID; // empty object `{}` is valid
+            return VALID;
         }
 
-        // quick fail: trailing comma
+
         if (content.endsWith(",")) {
             return INVALID;
         }
@@ -119,21 +129,7 @@ public class JsonValidator {
         return VALID;
     }
 
-    public static int isValidSimpleJson (String  json){
 
-        String[] keyValuePairs = json.split(",");
-        for (String pair : keyValuePairs) {
-             String[] keyAndValue = pair.split(":" );
-
-             if( !isNumericOrBooleanObject(keyAndValue[1])&&!keyAndValue[1].startsWith("\"") && !keyAndValue[1].endsWith("\""))
-                 return INVALID;
-   }
-        return 1;
-    }
-
-    private static String readFileContent(String path) {
-        return readFileContent(createPath(Objects.requireNonNull(path)));
-    }
 
 
     private static boolean isBooleanObject(String value) {
