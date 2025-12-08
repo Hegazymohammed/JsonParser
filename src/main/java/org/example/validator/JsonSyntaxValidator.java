@@ -1,7 +1,7 @@
 package org.example.validator;
 
 
-import java.util.function.Predicate;
+import org.example.constants.ArrayDataType;
 
 import static org.example.constants.ValidationResult.*;
 import static org.example.validator.PrimitiveValidator.isEmptyArray;
@@ -57,31 +57,36 @@ public class JsonSyntaxValidator {
         //parse Integer
         value = value.replace("[", "").replace("]", "");
         String[] elements = value.split(",");
-        String symetrics = elements[0].charAt(0) + "";
+        ArrayDataType expected = getArrayType(elements[0]);
         for (String element : elements) {
             element = element.trim();
-            if (!element.startsWith(symetrics)) return INVALID;
+            ArrayDataType currentType = getArrayType(element);
+            if (!currentType.equals(expected)) return INVALID;
             if (element.startsWith("{") && element.endsWith("}")) {
-                symetrics = elements[0].charAt(0) + "";
-                boolean validateEmpty = validateEmptyObject(element) == VALID;
+                 boolean validateEmpty = validateEmptyObject(element) == VALID;
                 if (validateEmpty) continue;
                 boolean validateSimple = validateSimpleObject(element) == VALID;
                 if (validateSimple) continue;
                 return INVALID;
-            } else if (element.startsWith("\"") && element.endsWith("\"")) {
-                saveStartOfPrv(element);
-                continue;
-            }
-                else if (PrimitiveValidator.isValidPrimitive(element)) continue;
-                else return INVALID;
+            } else if (element.startsWith("\"") && element.endsWith("\"")) continue;
+              else if (PrimitiveValidator.isValidPrimitive(element)) continue;
+                  else return INVALID;
 
             }
-            return 0;
+            return VALID;
 
     }
 
-    public static String saveStartOfPrv(String s){
-        return s.trim().charAt(0)+"";
+    public static ArrayDataType getArrayType(String token){
+                        if(token.startsWith("\"") && token.endsWith("\""))
+                            return ArrayDataType.STRING;
+                        else if(PrimitiveValidator.isBoolean(token))
+                            return ArrayDataType.BOOLEAN;
+                        else if(PrimitiveValidator.isValidPrimitive(token))
+                            return ArrayDataType.DIGIT;
+                        else if(token.startsWith("{") && token.endsWith("}"))
+                            return ArrayDataType.JSON;
+      throw  new IllegalArgumentException("Unknown array element type");
     }
 
 

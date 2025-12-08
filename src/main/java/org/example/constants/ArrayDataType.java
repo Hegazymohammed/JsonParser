@@ -1,7 +1,7 @@
 package org.example.constants;
 
 public enum ArrayDataType {
-    INTEGER,
+    DIGIT,
     STRING,
     BOOLEAN,
     JSON ;
